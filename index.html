@@ -1,389 +1,713 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#070817">
-  <title>New Year 2027 Countdown</title>
-  <style>
-    :root {
-      --cyan: #55f6ff;
-      --blue: #647bff;
-      --pink: #ff4fd8;
-      --bg: #070817;
-      --muted: #a6b3d8;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
-    body {
-      min-height: 100vh;
-      overflow: hidden;
-      color: #fff;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(ellipse at 50% 35%, rgba(44, 49, 125, .38), transparent 48%),
-        radial-gradient(ellipse at 15% 80%, rgba(0, 221, 255, .13), transparent 35%),
-        radial-gradient(ellipse at 85% 75%, rgba(255, 50, 196, .12), transparent 35%),
-        var(--bg);
-    }
-    body::before {
-      content: "";
-      position: fixed; inset: 0;
-      pointer-events: none;
-      opacity: .25;
-      background-image:
-        linear-gradient(rgba(92, 128, 255, .12) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(92, 128, 255, .12) 1px, transparent 1px);
-      background-size: 54px 54px;
-      mask-image: linear-gradient(to bottom, transparent, black 30%, black 85%, transparent);
-      transform: perspective(500px) rotateX(58deg) scale(1.7) translateY(20%);
-      transform-origin: bottom;
-    }
-    #particles, #fireworks {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      pointer-events: none;
-    }
-    #particles { opacity: .65; }
-    #fireworks { z-index: 5; }
-    .wrap {
-      position: relative; z-index: 2;
-      min-height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 34px 20px 80px;
-      text-align: center;
-    }
-    .eyebrow {
-      color: var(--cyan);
-      text-transform: uppercase;
-      letter-spacing: .38em;
-      font-size: clamp(.65rem, 1.5vw, .82rem);
-      font-weight: 700;
-      text-shadow: 0 0 18px rgba(85,246,255,.75);
-      margin-bottom: 18px;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(3.1rem, 10vw, 8rem);
-      line-height: .92;
-      letter-spacing: -.075em;
-      font-weight: 900;
-      background: linear-gradient(110deg, #fff 8%, var(--cyan) 42%, #a58bff 70%, var(--pink));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 0 26px rgba(85,246,255,.2));
-    }
-    .subtitle {
-      margin: 22px 0 42px;
-      color: var(--muted);
-      letter-spacing: .22em;
-      text-transform: uppercase;
-      font-size: clamp(.68rem, 1.8vw, .9rem);
-    }
-    .timer {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(66px, 142px));
-      gap: clamp(9px, 2.5vw, 22px);
-      width: min(760px, 100%);
-    }
-    .unit {
-      position: relative;
-      padding: clamp(16px, 3vw, 26px) 8px 18px;
-      border: 1px solid rgba(105, 225, 255, .3);
-      border-radius: 17px;
-      background: linear-gradient(145deg, rgba(22, 31, 67, .78), rgba(12, 12, 33, .65));
-      box-shadow: inset 0 0 22px rgba(78, 139, 255, .08), 0 0 28px rgba(25, 197, 255, .08);
-      backdrop-filter: blur(10px);
-      transition: border-color .2s, box-shadow .2s, transform .2s;
-    }
-    .number {
-      display: block;
-      font-size: clamp(2.2rem, 7.5vw, 5.1rem);
-      line-height: 1;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -.06em;
-      color: #fff;
-      text-shadow: 0 0 22px rgba(85,246,255,.36);
-    }
-    .unit-label {
-      display: block;
-      margin-top: 13px;
-      color: var(--cyan);
-      font-size: clamp(.55rem, 1.3vw, .72rem);
-      font-weight: 700;
-      letter-spacing: .22em;
-      text-transform: uppercase;
-    }
-    .status {
-      min-height: 24px;
-      margin-top: 30px;
-      color: #c2cbed;
-      font-size: .78rem;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-    }
-    .controls {
-      position: fixed; z-index: 8;
-      bottom: 22px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-      width: calc(100% - 30px);
-    }
-    button {
-      border: 1px solid rgba(85,246,255,.48);
-      color: #eafcff;
-      background: rgba(10, 20, 46, .78);
-      border-radius: 999px;
-      padding: 11px 17px;
-      font: inherit; font-size: .76rem; font-weight: 700;
-      letter-spacing: .06em;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(85,246,255,.1);
-      backdrop-filter: blur(8px);
-    }
-    button:hover { background: rgba(28, 53, 86, .9); box-shadow: 0 0 22px rgba(85,246,255,.24); }
-    .last-ten .unit:last-child {
-      border-color: var(--pink);
-      box-shadow: 0 0 28px rgba(255,79,216,.28), inset 0 0 20px rgba(255,79,216,.1);
-      transform: translateY(-4px);
-    }
-    .last-ten .number { color: #fff; text-shadow: 0 0 24px var(--pink), 0 0 45px var(--pink); }
-    .celebration {
-      display: none; position: fixed; z-index: 7; inset: 0;
-      align-items: center; justify-content: center; flex-direction: column;
-      background: radial-gradient(ellipse, rgba(13,18,55,.55), rgba(5,6,20,.72));
-      text-align: center; padding: 20px;
-    }
-    .celebration.show { display: flex; animation: appear .7s ease both; }
-    .celebration h2 {
-      margin: 0; font-size: clamp(3.2rem, 12vw, 9rem);
-      line-height: .95; letter-spacing: -.07em; font-weight: 950;
-      background: linear-gradient(100deg, #fff, var(--cyan), #b59bff, var(--pink));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 0 35px rgba(85,246,255,.35));
-    }
-    .celebration p { color: #e0e8ff; letter-spacing: .22em; text-transform: uppercase; }
-    @keyframes appear { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
-    @media (max-width: 520px) {
-      .wrap { padding-bottom: 95px; }
-      .timer { grid-template-columns: repeat(2, minmax(100px, 1fr)); max-width: 360px; }
-      .subtitle { margin-bottom: 28px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070817">
+<title>New Year 2027 Countdown</title>
+
+<style>
+:root {
+  --cyan:#55f6ff;
+  --pink:#ff4fd8;
+  --bg:#070817;
+  --muted:#a6b3d8;
+}
+* {box-sizing:border-box}
+html,body {margin:0;min-height:100%}
+body {
+  min-height:100vh;
+  overflow:hidden;
+  color:#fff;
+  font-family:Inter,system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 35%,rgba(44,49,125,.38),transparent 48%),
+    radial-gradient(ellipse at 15% 80%,rgba(0,221,255,.13),transparent 35%),
+    radial-gradient(ellipse at 85% 75%,rgba(255,50,196,.12),transparent 35%),
+    var(--bg);
+}
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.25;
+  background-image:
+    linear-gradient(rgba(92,128,255,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(92,128,255,.12) 1px,transparent 1px);
+  background-size:54px 54px;
+  transform:perspective(500px) rotateX(58deg) scale(1.7) translateY(20%);
+  transform-origin:bottom;
+}
+#particles,#fireworks {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+#particles {opacity:.65}
+#fireworks {z-index:5}
+
+.wrap {
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:34px 20px 80px;
+  text-align:center;
+}
+.eyebrow {
+  color:var(--cyan);
+  text-transform:uppercase;
+  letter-spacing:.38em;
+  font-size:clamp(.65rem,1.5vw,.82rem);
+  font-weight:700;
+  text-shadow:0 0 18px rgba(85,246,255,.75);
+  margin-bottom:18px;
+}
+h1 {
+  margin:0;
+  font-size:clamp(3.1rem,10vw,8rem);
+  line-height:.92;
+  letter-spacing:-.075em;
+  font-weight:900;
+  background:linear-gradient(110deg,#fff 8%,var(--cyan) 42%,#a58bff 70%,var(--pink));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 0 26px rgba(85,246,255,.2));
+}
+.subtitle {
+  margin:22px 0 42px;
+  color:var(--muted);
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  font-size:clamp(.68rem,1.8vw,.9rem);
+}
+.timer {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(66px,142px));
+  gap:clamp(9px,2.5vw,22px);
+  width:min(760px,100%);
+}
+.unit {
+  padding:clamp(16px,3vw,26px) 8px 18px;
+  border:1px solid rgba(105,225,255,.3);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(22,31,67,.78),rgba(12,12,33,.65));
+  box-shadow:inset 0 0 22px rgba(78,139,255,.08),0 0 28px rgba(25,197,255,.08);
+  backdrop-filter:blur(10px);
+  transition:.2s;
+}
+.number {
+  display:block;
+  font-size:clamp(2.2rem,7.5vw,5.1rem);
+  line-height:1;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.06em;
+  text-shadow:0 0 22px rgba(85,246,255,.36);
+}
+.unit-label {
+  display:block;
+  margin-top:13px;
+  color:var(--cyan);
+  font-size:clamp(.55rem,1.3vw,.72rem);
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+.status {
+  min-height:24px;
+  margin-top:30px;
+  color:#c2cbed;
+  font-size:.78rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.controls {
+  position:fixed;
+  z-index:8;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+  width:calc(100% - 30px);
+}
+button {
+  border:1px solid rgba(85,246,255,.48);
+  color:#eafcff;
+  background:rgba(10,20,46,.78);
+  border-radius:999px;
+  padding:11px 17px;
+  font:inherit;
+  font-size:.76rem;
+  font-weight:700;
+  letter-spacing:.06em;
+  cursor:pointer;
+  box-shadow:0 0 18px rgba(85,246,255,.1);
+  backdrop-filter:blur(8px);
+}
+button:hover {
+  background:rgba(28,53,86,.9);
+  box-shadow:0 0 22px rgba(85,246,255,.24);
+}
+.last-ten .unit:last-child {
+  border-color:var(--pink);
+  box-shadow:0 0 28px rgba(255,79,216,.28),inset 0 0 20px rgba(255,79,216,.1);
+  transform:translateY(-4px);
+}
+.last-ten .number {
+  text-shadow:0 0 24px var(--pink),0 0 45px var(--pink);
+}
+.celebration {
+  display:none;
+  position:fixed;
+  z-index:7;
+  inset:0;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:radial-gradient(ellipse,rgba(13,18,55,.55),rgba(5,6,20,.72));
+  text-align:center;
+  padding:20px;
+}
+.celebration.show {
+  display:flex;
+  animation:appear .7s ease both;
+}
+.celebration h2 {
+  margin:0;
+  font-size:clamp(3.2rem,12vw,9rem);
+  line-height:.95;
+  letter-spacing:-.07em;
+  font-weight:950;
+  background:linear-gradient(100deg,#fff,var(--cyan),#b59bff,var(--pink));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 0 35px rgba(85,246,255,.35));
+}
+.celebration p {
+  color:#e0e8ff;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+@keyframes appear {
+  from {opacity:0;transform:scale(.96)}
+  to {opacity:1;transform:scale(1)}
+}
+@media(max-width:520px) {
+  .wrap {padding-bottom:95px}
+  .timer {
+    grid-template-columns:repeat(2,minmax(100px,1fr));
+    max-width:360px;
+  }
+  .subtitle {margin-bottom:28px}
+}
+</style>
 </head>
+
 <body>
-  <canvas id="particles"></canvas>
-  <canvas id="fireworks"></canvas>
 
-  <main class="wrap">
-    <div class="eyebrow">A new chapter begins</div>
-    <h1>2027</h1>
-    <p class="subtitle">The countdown to a brighter year</p>
+<canvas id="particles"></canvas>
+<canvas id="fireworks"></canvas>
 
-    <section class="timer" aria-label="Countdown to New Year 2027">
-      <div class="unit"><span class="number" id="days">00</span><span class="unit-label">Days</span></div>
-      <div class="unit"><span class="number" id="hours">00</span><span class="unit-label">Hours</span></div>
-      <div class="unit"><span class="number" id="minutes">00</span><span class="unit-label">Minutes</span></div>
-      <div class="unit"><span class="number" id="seconds">00</span><span class="unit-label">Seconds</span></div>
-    </section>
+<main class="wrap">
+  <div class="eyebrow">A new chapter begins</div>
+  <h1>2027</h1>
+  <p class="subtitle">The countdown to a brighter year</p>
 
-    <div class="status" id="status">Your next chapter is almost here</div>
-  </main>
+  <section class="timer">
+    <div class="unit">
+      <span class="number" id="days">00</span>
+      <span class="unit-label">Days</span>
+    </div>
+    <div class="unit">
+      <span class="number" id="hours">00</span>
+      <span class="unit-label">Hours</span>
+    </div>
+    <div class="unit">
+      <span class="number" id="minutes">00</span>
+      <span class="unit-label">Minutes</span>
+    </div>
+    <div class="unit">
+      <span class="number" id="seconds">00</span>
+      <span class="unit-label">Seconds</span>
+    </div>
+  </section>
 
-  <div class="celebration" id="celebration">
-    <h2>HAPPY<br>NEW YEAR!</h2>
-    <p>Welcome to 2027</p>
+  <div class="status" id="status">
+    Your next chapter is almost here
   </div>
+</main>
 
-  <div class="controls">
-    <button id="sound">♫ Enable countdown sound</button>
-    <button id="fullscreen">⛶ Fullscreen</button>
-  </div>
+<div class="celebration" id="celebration">
+  <h2>HAPPY<br>NEW YEAR!</h2>
+  <p>Welcome to 2027</p>
+</div>
 
-  <script>
-    // Uses the visitor's local timezone: midnight at the start of January 1, 2027.
-    const target = new Date(2027, 0, 1, 0, 0, 0, 0);
-    const $ = id => document.getElementById(id);
-    const pad = n => String(n).padStart(2, "0");
+<div class="controls">
+  <button id="sound">♫ Enable ambient &amp; countdown sound</button>
+  <button id="fullscreen">⛶ Fullscreen</button>
+</div>
 
-    let audio = null;
-    let soundEnabled = false;
-    let lastBeepSecond = null;
-    let finished = false;
+<script>
+/* =========================================
+   COUNTDOWN
+========================================= */
 
-    function playTone(frequency, startTime, duration, volume, type = "sine") {
-      if (!audio || !soundEnabled) return;
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
+// Visitor's local midnight on January 1, 2027.
+const target = new Date(2027, 0, 1, 0, 0, 0, 0);
 
-      oscillator.type = type;
-      oscillator.frequency.setValueAtTime(frequency, startTime);
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
 
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-      oscillator.start(startTime);
-      oscillator.stop(startTime + duration + 0.03);
+let audio = null;
+let soundEnabled = false;
+let lastBeepSecond = null;
+let finished = false;
+
+let ambientMaster = null;
+let ambientTimer = null;
+let ambientStep = 0;
+let ambientGain = 0.62;
+
+/* =========================================
+   SOFT FUTURISTIC AMBIENT SOUND
+========================================= */
+
+// Original synthesized ambient chord progression.
+const ambientChords = [
+  [130.81,164.81,196.00,246.94],
+  [110.00,130.81,164.81,196.00],
+  [87.31,110.00,130.81,164.81],
+  [98.00,130.81,146.83,196.00]
+];
+
+function ambientVoice(freq,start,duration,level) {
+  if (!audio || !ambientMaster) return;
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const filter = audio.createBiquadFilter();
+
+  osc.type = "sine";
+  osc.frequency.value = freq;
+
+  filter.type = "lowpass";
+  filter.frequency.value = 850;
+  filter.Q.value = 0.5;
+
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.exponentialRampToValueAtTime(level,start+2.8);
+  gain.gain.setValueAtTime(level,start+duration-3);
+  gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ambientMaster);
+
+  osc.start(start);
+  osc.stop(start+duration+0.1);
+}
+
+function scheduleAmbientChord() {
+  if (!soundEnabled || !audio || !ambientMaster) return;
+
+  const chord = ambientChords[ambientStep % ambientChords.length];
+  const now = audio.currentTime + 0.08;
+  const duration = 9.5;
+
+  chord.forEach((freq,index) => {
+    ambientVoice(
+      freq,
+      now,
+      duration,
+      index === 0 ? 0.018 : 0.011
+    );
+  });
+
+  // Soft upper shimmer.
+  if (ambientStep % 2 === 0) {
+    ambientVoice(chord[2]*2,now+0.35,duration-0.5,0.0035);
+  }
+
+  ambientStep++;
+
+  // Continuous chord progression.
+  ambientTimer = setTimeout(scheduleAmbientChord,9000);
+}
+
+function startAmbient() {
+  if (!audio || !soundEnabled) return;
+
+  stopAmbient(false);
+
+  ambientMaster = audio.createGain();
+  ambientMaster.gain.setValueAtTime(0.0001,audio.currentTime);
+  ambientMaster.gain.linearRampToValueAtTime(
+    ambientGain,
+    audio.currentTime+3.5
+  );
+  ambientMaster.connect(audio.destination);
+
+  scheduleAmbientChord();
+}
+
+function fadeAmbient(value,seconds=1) {
+  if (!ambientMaster || !audio) return;
+
+  ambientMaster.gain.cancelScheduledValues(audio.currentTime);
+  ambientMaster.gain.setTargetAtTime(
+    value,
+    audio.currentTime,
+    seconds
+  );
+}
+
+function stopAmbient(fade=true) {
+  if (ambientTimer) clearTimeout(ambientTimer);
+  ambientTimer = null;
+
+  if (ambientMaster && audio) {
+    const oldMaster = ambientMaster;
+
+    if (fade) {
+      oldMaster.gain.cancelScheduledValues(audio.currentTime);
+      oldMaster.gain.setTargetAtTime(
+        0.0001,
+        audio.currentTime,
+        0.35
+      );
+
+      setTimeout(() => {
+        try { oldMaster.disconnect(); } catch(e) {}
+      },1800);
+    } else {
+      try { oldMaster.disconnect(); } catch(e) {}
+    }
+  }
+
+  ambientMaster = null;
+}
+
+/* =========================================
+   COUNTDOWN SOUND EFFECTS
+========================================= */
+
+function playTone(frequency,start,duration,volume,type="sine") {
+  if (!audio || !soundEnabled) return;
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequency,start);
+
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start(start);
+  osc.stop(start+duration+0.03);
+}
+
+function playCountdownBeep(second) {
+  if (!soundEnabled || !audio) return;
+
+  const now = audio.currentTime;
+  const final = second === 1;
+  const frequency = final ? 880 : 440+(10-second)*42;
+
+  playTone(
+    frequency,
+    now,
+    final ? 0.48 : 0.20,
+    final ? 0.20 : 0.12,
+    "triangle"
+  );
+
+  if (final) {
+    playTone(1320,now+0.08,0.58,0.10,"sine");
+  }
+}
+
+function playCelebrationSound() {
+  if (!soundEnabled || !audio) return;
+
+  const now = audio.currentTime;
+
+  [523.25,659.25,783.99,1046.5].forEach((freq,index) => {
+    playTone(freq,now+index*0.15,0.85,0.13,"triangle");
+  });
+}
+
+/* =========================================
+   SOUND CONTROL
+========================================= */
+
+$("sound").addEventListener("click",async () => {
+  if (!soundEnabled) {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      $("sound").textContent = "Audio unavailable";
+      return;
     }
 
-    // One audible beep for each whole second: 10, 9, 8 ... 2, 1.
-    function playCountdownBeep(second) {
-      if (!soundEnabled || !audio) return;
+    audio = audio || new AudioContextClass();
 
-      const now = audio.currentTime;
-      const final = second === 1;
-      const frequency = final ? 880 : 440 + (10 - second) * 42;
-
-      playTone(frequency, now, final ? 0.48 : 0.20, final ? 0.20 : 0.12, "triangle");
-
-      if (final) {
-        playTone(1320, now + 0.08, 0.58, 0.10, "sine");
-      }
+    if (audio.state === "suspended") {
+      await audio.resume();
     }
 
-    function playCelebrationSound() {
-      if (!soundEnabled || !audio) return;
-      const now = audio.currentTime;
-      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-        playTone(frequency, now + index * 0.15, 0.85, 0.13, "triangle");
-      });
+    soundEnabled = true;
+    $("sound").textContent = "♫ Mute all sound";
+
+    startAmbient();
+
+    // Short confirmation sound.
+    playTone(660,audio.currentTime,0.18,0.08,"sine");
+
+  } else {
+    soundEnabled = false;
+    $("sound").textContent =
+      "♫ Enable ambient & countdown sound";
+
+    stopAmbient(true);
+  }
+});
+
+/* =========================================
+   COUNTDOWN DISPLAY
+========================================= */
+
+function tick() {
+  const remaining = Math.max(
+    0,
+    target.getTime()-Date.now()
+  );
+
+  const total = Math.floor(remaining/1000);
+
+  const days = Math.floor(total/86400);
+  const hours = Math.floor((total%86400)/3600);
+  const minutes = Math.floor((total%3600)/60);
+  const seconds = total%60;
+
+  $("days").textContent = pad(days);
+  $("hours").textContent = pad(hours);
+  $("minutes").textContent = pad(minutes);
+  $("seconds").textContent = pad(seconds);
+
+  const finalTen = remaining>0 && remaining<=10000;
+
+  document.body.classList.toggle("last-ten",finalTen);
+
+  if (finalTen) {
+    // Lower ambient music to make the beeps clear.
+    fadeAmbient(0.12,0.5);
+
+    if (
+      seconds>=1 &&
+      seconds<=10 &&
+      seconds!==lastBeepSecond
+    ) {
+      lastBeepSecond = seconds;
+
+      playCountdownBeep(seconds);
+
+      $("status").textContent =
+        seconds===1
+        ? "ONE SECOND TO GO!"
+        : `${seconds} SECONDS TO GO`;
     }
 
-    function tick() {
-      const remaining = Math.max(0, target.getTime() - Date.now());
-      const totalSeconds = Math.floor(remaining / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
+  } else if (remaining>0) {
+    $("status").textContent =
+      "Your next chapter is almost here";
 
-      $("days").textContent = pad(days);
-      $("hours").textContent = pad(hours);
-      $("minutes").textContent = pad(minutes);
-      $("seconds").textContent = pad(seconds);
+    fadeAmbient(0.62,1.2);
+  }
 
-      const inFinalTen = remaining > 0 && remaining <= 10000;
-      document.body.classList.toggle("last-ten", inFinalTen);
+  if (remaining===0 && !finished) {
+    finished = true;
 
-      if (inFinalTen && seconds >= 1 && seconds <= 10 && seconds !== lastBeepSecond) {
-        lastBeepSecond = seconds;
-        playCountdownBeep(seconds);
-        $("status").textContent = seconds === 1 ? "ONE SECOND TO GO!" : `${seconds} SECONDS TO GO`;
-      } else if (!inFinalTen && remaining > 0) {
-        $("status").textContent = "Your next chapter is almost here";
-      }
+    $("status").textContent = "The future starts now";
 
-      if (remaining === 0 && !finished) {
-        finished = true;
-        $("status").textContent = "The future starts now";
-        $("celebration").classList.add("show");
-        playCelebrationSound();
-        launchFireworks(100);
-        setInterval(() => launchFireworks(28), 1100);
-      }
+    $("celebration").classList.add("show");
+
+    playCelebrationSound();
+
+    launchFireworks(110);
+
+    setInterval(() => launchFireworks(28),1100);
+
+    // Keep ambient music soft during celebration.
+    fadeAmbient(0.25,1);
+  }
+}
+
+/* =========================================
+   FULLSCREEN
+========================================= */
+
+$("fullscreen").addEventListener("click",async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch(error) {
+    console.warn("Fullscreen unavailable",error);
+  }
+});
+
+/* =========================================
+   PARTICLE BACKGROUND
+========================================= */
+
+const particleCanvas = $("particles");
+const particleCtx = particleCanvas.getContext("2d");
+
+let particles = [];
+
+function resizeCanvases() {
+  [particleCanvas,$("fireworks")].forEach(canvas => {
+    canvas.width = window.innerWidth*devicePixelRatio;
+    canvas.height = window.innerHeight*devicePixelRatio;
+
+    canvas.style.width = window.innerWidth+"px";
+    canvas.style.height = window.innerHeight+"px";
+
+    canvas.getContext("2d").setTransform(
+      devicePixelRatio,0,0,devicePixelRatio,0,0
+    );
+  });
+
+  particles = Array.from({
+    length:Math.min(90,Math.floor(window.innerWidth/14))
+  },() => ({
+    x:Math.random()*window.innerWidth,
+    y:Math.random()*window.innerHeight,
+    r:Math.random()*1.7+0.4,
+    speed:Math.random()*0.35+0.08,
+    phase:Math.random()*Math.PI*2
+  }));
+}
+
+function drawParticles() {
+  const w=window.innerWidth;
+  const h=window.innerHeight;
+
+  particleCtx.clearRect(0,0,w,h);
+
+  particles.forEach(p => {
+    p.y-=p.speed;
+
+    if(p.y < -5) {
+      p.y=h+5;
+      p.x=Math.random()*w;
     }
 
-    $("sound").addEventListener("click", async () => {
-      if (!soundEnabled) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) {
-          $("sound").textContent = "Audio unavailable in this browser";
-          return;
-        }
-        audio = audio || new AudioContextClass();
-        if (audio.state === "suspended") await audio.resume();
-        soundEnabled = true;
-        $("sound").textContent = "♫ Mute countdown sound";
-        // Short confirmation chirp so the visitor can check audio immediately.
-        playTone(660, audio.currentTime, 0.18, 0.10, "sine");
-      } else {
-        soundEnabled = false;
-        $("sound").textContent = "♫ Enable countdown sound";
-      }
+    const alpha =
+      0.25+(Math.sin(Date.now()/900+p.phase)+1)*0.25;
+
+    particleCtx.beginPath();
+    particleCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    particleCtx.fillStyle =
+      `rgba(110,230,255,${alpha})`;
+    particleCtx.fill();
+  });
+
+  requestAnimationFrame(drawParticles);
+}
+
+/* =========================================
+   FIREWORKS
+========================================= */
+
+const fireCanvas = $("fireworks");
+const fireCtx = fireCanvas.getContext("2d");
+
+let sparks = [];
+
+function launchFireworks(count) {
+  for(let i=0;i<count;i++) {
+    const x=Math.random()*window.innerWidth;
+    const y=Math.random()*window.innerHeight*0.68;
+
+    const angle=Math.random()*Math.PI*2;
+    const speed=Math.random()*4+1.2;
+
+    sparks.push({
+      x,y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      life:Math.random()*45+35,
+      maxLife:80,
+      hue:Math.random()*100+170
     });
+  }
+}
 
-    $("fullscreen").addEventListener("click", async () => {
-      try {
-        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-        else await document.exitFullscreen();
-      } catch (error) {
-        console.warn("Fullscreen is unavailable:", error);
-      }
-    });
+function drawFireworks() {
+  const w=window.innerWidth;
+  const h=window.innerHeight;
 
-    // Subtle floating particles.
-    const particleCanvas = $("particles");
-    const particleCtx = particleCanvas.getContext("2d");
-    let particles = [];
-    function resizeCanvases() {
-      [particleCanvas, $("fireworks")].forEach(canvas => {
-        canvas.width = window.innerWidth * devicePixelRatio;
-        canvas.height = window.innerHeight * devicePixelRatio;
-        canvas.style.width = window.innerWidth + "px";
-        canvas.style.height = window.innerHeight + "px";
-        canvas.getContext("2d").setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-      });
-      particles = Array.from({ length: Math.min(90, Math.floor(window.innerWidth / 14)) }, () => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        r: Math.random() * 1.7 + 0.4,
-        speed: Math.random() * 0.35 + 0.08,
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
-    function drawParticles() {
-      const w = window.innerWidth, h = window.innerHeight;
-      particleCtx.clearRect(0, 0, w, h);
-      particles.forEach(p => {
-        p.y -= p.speed;
-        if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
-        const alpha = 0.25 + (Math.sin(Date.now() / 900 + p.phase) + 1) * 0.25;
-        particleCtx.beginPath();
-        particleCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        particleCtx.fillStyle = `rgba(110, 230, 255, ${alpha})`;
-        particleCtx.fill();
-      });
-      requestAnimationFrame(drawParticles);
-    }
+  fireCtx.clearRect(0,0,w,h);
 
-    // Lightweight celebratory fireworks.
-    const fireCanvas = $("fireworks");
-    const fireCtx = fireCanvas.getContext("2d");
-    let sparks = [];
-    function launchFireworks(count) {
-      for (let i = 0; i < count; i++) {
-        const x = Math.random() * window.innerWidth;
-        const y = Math.random() * window.innerHeight * 0.68;
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4 + 1.2;
-        sparks.push({
-          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          life: Math.random() * 45 + 35, maxLife: 80,
-          hue: Math.random() * 100 + 170
-        });
-      }
-    }
-    function drawFireworks() {
-      const w = window.innerWidth, h = window.innerHeight;
-      fireCtx.clearRect(0, 0, w, h);
-      sparks = sparks.filter(s => s.life > 0);
-      sparks.forEach(s => {
-        s.x += s.vx; s.y += s.vy; s.vy += 0.035; s.life--;
-        fireCtx.globalAlpha = Math.max(0, s.life / s.maxLife);
-        fireCtx.fillStyle = `hsl(${s.hue}, 100%, 68%)`;
-        fireCtx.beginPath(); fireCtx.arc(s.x, s.y, 2, 0, Math.PI * 2); fireCtx.fill();
-      });
-      fireCtx.globalAlpha = 1;
-      requestAnimationFrame(drawFireworks);
-    }
+  sparks=sparks.filter(s=>s.life>0);
 
-    window.addEventListener("resize", resizeCanvases);
-    resizeCanvases();
-    drawParticles();
-    drawFireworks();
-    tick();
-    setInterval(tick, 100);
-  </script>
+  sparks.forEach(s => {
+    s.x+=s.vx;
+    s.y+=s.vy;
+    s.vy+=0.035;
+    s.life--;
+
+    fireCtx.globalAlpha =
+      Math.max(0,s.life/s.maxLife);
+
+    fireCtx.fillStyle =
+      `hsl(${s.hue},100%,68%)`;
+
+    fireCtx.beginPath();
+    fireCtx.arc(s.x,s.y,2,0,Math.PI*2);
+    fireCtx.fill();
+  });
+
+  fireCtx.globalAlpha=1;
+
+  requestAnimationFrame(drawFireworks);
+}
+
+/* =========================================
+   START
+========================================= */
+
+window.addEventListener("resize",resizeCanvases);
+
+resizeCanvases();
+drawParticles();
+drawFireworks();
+
+tick();
+setInterval(tick,100);
+
+</script>
 </body>
 </html>
